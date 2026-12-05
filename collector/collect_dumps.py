@@ -39,9 +39,10 @@ def fetch(url: str) -> tuple[int, bytes]:
 def resolve_dated(name: str, meta: dict) -> tuple[str, str] | None:
     """Return (url, date) for the newest available dated file, or None."""
     today = datetime.now(timezone.utc).date()
+    have = archived_dates(name)
     for offset in range(meta["lookback_days"] + 1):
         date = (today - timedelta(days=offset)).isoformat()
-        if (DATA_DIR / name / f"{date}.{meta['kind']}.gz").exists():
+        if date in have:
             return None  # newest available file already archived
         url = meta["url_template"].format(date=date)
         req = urllib.request.Request(url, method="HEAD",
@@ -133,8 +134,8 @@ def main() -> int:
     for name, url, filename, needs_gzip in targets:
         outdir = DATA_DIR / name
         outfile = outdir / filename
-        if outfile.exists():
-            print(f"{name}: {outfile.name} already exists, skipping")
+        if filename.split(".")[0] in archived_dates(name):
+            print(f"{name}: {outfile.name} already archived, skipping")
             continue
 
         entry = {
