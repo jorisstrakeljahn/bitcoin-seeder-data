@@ -144,9 +144,10 @@ DATED_SOURCES = {
 
 # Sources publishing dated files behind an HTML directory index whose
 # exact filenames carry an unpredictable timestamp. The collector scrapes
-# the index, picks the newest match, and archives it under its date.
-# KIT's full history (daily dossiers back to 2015-07) stays available on
-# the index, so only the newest file is fetched per run.
+# the index and archives each file under its date. KIT's full history
+# (daily dossiers back to 2015-07) stays on the index and some days show
+# up late, so each run fetches every day since the first archived one
+# that the manifest does not list yet.
 INDEXED_SOURCES = {
     "kit": {
         "index_url": "https://www.dsn.kastel.kit.edu/bitcoin/snapshots/",

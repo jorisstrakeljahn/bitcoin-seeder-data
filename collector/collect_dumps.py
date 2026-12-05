@@ -1,9 +1,9 @@
 """Archive the full crawler dumps published by Bitcoin seeder operators.
 
 Downloads each ``seeds.txt.gz`` crawler dump, the JSON API snapshots
-(Blockchair, btcnodes.io), the dated bitnod.es CSV, and the newest KIT
-dossier from its directory index; stores them unmodified (raw
-preservation, JSON/CSV gzipped) under
+(Blockchair, btcnodes.io), the dated bitnod.es CSV, and every KIT
+dossier from its directory index that is not archived yet; stores them
+unmodified (raw preservation, JSON/CSV gzipped) under
 ``data/dumps/<source>/YYYY-MM-DD.<ext>`` (UTC date), and appends a
 manifest line with URL, size and SHA-256 for later citation/integrity.
 
@@ -54,22 +54,50 @@ def resolve_dated(name: str, meta: dict) -> tuple[str, str] | None:
     return None
 
 
-def resolve_indexed(name: str, meta: dict) -> tuple[str, str] | None:
-    """Scrape the directory index, return (url, date) of the newest file.
+def archived_dates(name: str) -> set[str]:
+    """Dates already archived for a source, per manifest and local files.
 
-    The pattern's first group must capture the file's YYYYMMDD date. Files
-    already archived for that date are skipped like the dated sources.
+    CI checkouts hold no dump files (they live as release assets), so the
+    manifest is the record of what was archived.
+    """
+    dates = set()
+    manifest_path = DATA_DIR / "manifest.jsonl"
+    if manifest_path.exists():
+        for line in manifest_path.read_text(encoding="utf-8").splitlines():
+            entry = json.loads(line)
+            if entry["source"] == name and entry.get("ok"):
+                dates.add(Path(entry["file"]).name.split(".")[0])
+    if (DATA_DIR / name).is_dir():
+        dates.update(p.name.split(".")[0] for p in (DATA_DIR / name).iterdir())
+    return dates
+
+
+def resolve_indexed(name: str, meta: dict) -> list[tuple[str, str]]:
+    """Scrape the directory index, return (url, date) of each missing file.
+
+    The pattern's first group must capture the file's YYYYMMDD date. The
+    operator publishes some days late, so every date on the index since the
+    first archived one that is not archived yet is returned; with nothing
+    archived, only the newest. Warns when the newest file is stale.
     """
     _, body = fetch(meta["index_url"])
-    matches = list(re.finditer(meta["file_pattern"],
-                               body.decode("utf-8", "replace")))
-    if not matches:
-        return None
-    newest = max(matches, key=lambda m: m.group(1))
-    date = datetime.strptime(newest.group(1), "%Y%m%d").date().isoformat()
-    if (DATA_DIR / name / f"{date}.{meta['kind']}.gz").exists():
-        return None
-    return meta["index_url"] + newest.group(0), date
+    files = {}
+    index = body.decode("utf-8", "replace")
+    for m in re.finditer(meta["file_pattern"], index):
+        date = datetime.strptime(m.group(1), "%Y%m%d").date().isoformat()
+        files[date] = max(files.get(date, ""), m.group(0))
+    if not files:
+        return []
+    newest = max(files)
+    age = (datetime.now(timezone.utc).date()
+           - datetime.fromisoformat(newest).date()).days
+    if age > 2:
+        print(f"::warning::{name}: newest file on the index is {age} days "
+              f"old ({newest})")
+    have = archived_dates(name)
+    start = min(have, default=newest)
+    return [(meta["index_url"] + files[d], d)
+            for d in sorted(files) if d >= start and d not in have]
 
 
 def main() -> int:
@@ -96,11 +124,10 @@ def main() -> int:
         except Exception as exc:
             print(f"{name}: index scrape failed ({exc})", file=sys.stderr)
             continue
-        if resolved is None:
+        if not resolved:
             print(f"{name}: no new indexed file available, skipping")
-            continue
-        url, date = resolved
-        targets.append((name, url, f"{date}.{meta['kind']}.gz", True))
+        for url, date in resolved:
+            targets.append((name, url, f"{date}.{meta['kind']}.gz", True))
 
     failures = 0
     for name, url, filename, needs_gzip in targets:
