@@ -25,7 +25,7 @@ addresses) of the healthy nodes it knows.
 | seed.bitcoin.sprovoost.nl | Sjors Provoost | sipa fork | daily (DNS) |
 | dnsseed.emzy.de | Stephan Oeste (Emzy) | sipa fork | daily (DNS) |
 | seed.bitcoin.wiz.biz | Jason Maurice (wiz) | [wiz/dnsseed-rust](https://github.com/wiz/dnsseed-rust) | daily (DNS); bare hostname is IPv4-only, but service-bit subdomains (x1, x9, ...) do return AAAA records; no dump |
-| seed.mainnet.achownodes.xyz | Ava Chow (achow101) | [achow101/dnsseedrs](https://github.com/achow101/dnsseedrs) | daily (DNS) |
+| seed.mainnet.achownodes.org | Ava Chow (achow101) | [achow101/dnsseedrs](https://github.com/achow101/dnsseedrs) | daily (DNS); until 2026-12-01 under `seed.mainnet.achownodes.xyz`, a domain the .xyz registry then suspended ([issue #37041](https://github.com/bitcoin/bitcoin/issues/37041), [PR #37098](https://github.com/bitcoin/bitcoin/pull/37098)). No answers in this archive from then until the collector switched on 2026-12-29 |
 | seed.bitcoin.fish.foo | Will Clark (willcl-ark, Bitcoin Core contributor; **not in Core's vSeeds**) | [willcl-ark/dnsseedrs](https://github.com/willcl-ark/dnsseedrs) (achow101 fork) | daily (DNS) |
 
 Two former Core seeds are still live and answering (both monitored by the
@@ -43,7 +43,7 @@ octavio seed monitor below), but we do not query them ourselves:
 | Source | Operator / origin | What it is | Status |
 |---|---|---|---|
 | [bitcoin.sipa.be/seeds.txt.gz](https://bitcoin.sipa.be/seeds.txt.gz) | Pieter Wuille (sipa) | Full `dnsseed.dump` of the sipa seeder crawler; one line per known node with uptime stats over 2h..30d. Used by Core's `makeseeds.py`. **Published dump is frozen since 2025-11-22** (the DNS seed itself stays fresh); still fetched in case it resumes. | daily (stale upstream) |
-| [mainnet.achownodes.xyz/seeds.txt.gz](https://mainnet.achownodes.xyz/seeds.txt.gz) | Ava Chow (achow101) | Same dump format from the dnsseedrs crawler; widest service-bit coverage. Used by Core's `makeseeds.py`. | daily |
+| [mainnet.achownodes.org/seeds.txt.gz](https://mainnet.achownodes.org/seeds.txt.gz) | Ava Chow (achow101) | Same dump format from the dnsseedrs crawler; widest service-bit coverage. Used by Core's `makeseeds.py`. Until 2026-11-25 archived from `mainnet.achownodes.xyz`. **No dumps from 2026-11-26 to 2026-12-28:** the old address returned 404 and then stopped resolving, and this collector asked the new one only from 2026-12-29 on. | daily |
 | [21.ninja/seeds.txt.gz](https://21.ninja/seeds.txt.gz) | virtu | Same dump format from the [virtu/p2p-crawler](https://github.com/virtu/p2p-crawler). Used by Core's `makeseeds.py`. **Frozen since 2026-05-22**; still fetched in case it resumes. | daily (stale upstream) |
 | [bitcoin.fish.foo/seeds.txt.gz](https://bitcoin.fish.foo/seeds.txt.gz) | Will Clark (willcl-ark) | Same dump format from his dnsseedrs fork; fresh and the data source of his [dashboard](https://willcl-ark.github.io/dnsseedrs/). Not in Core's vSeeds, so an independent vantage point. | daily |
 | [bitnod.es](https://bitnod.es) daily CSV | BitMEX Research | Cumulative "last seen" CSV per day (IP, port, country, ISP, services, UA, height) including many `.onion` rows. Clearnet charts in this repo use IPv4+IPv6 only. Weekly files before 2026-06-26, daily after. Backfilled to 2026-05-21 from manual downloads (flagged in the manifest). | daily + historic backfill |

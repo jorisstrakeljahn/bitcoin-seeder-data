@@ -115,6 +115,7 @@ SOURCE_COLORS = {
 SEED_COLORS = {
     "sipa.be": SOURCE_COLORS["sipa"],
     "achownodes.xyz": SOURCE_COLORS["achow101"],
+    "achownodes.org": SOURCE_COLORS["achow101"],  # same seeder since 2026-12
     "fish.foo": SOURCE_COLORS["fishfoo"],
     "bluematt.me": "#17becf",        # cyan
     "emzy.de": "#e377c2",            # pink

@@ -55,7 +55,9 @@ DNS_SEEDS = {
         "software": "wiz/dnsseed-rust",
         "service_bits": COMMON_BITS,
     },
-    "seed.mainnet.achownodes.xyz": {
+    # Until 2026-12-01 seed.mainnet.achownodes.xyz: the .xyz registry suspended
+    # that domain (bitcoin/bitcoin#37041, moved in bitcoin/bitcoin#37098).
+    "seed.mainnet.achownodes.org": {
         "operator": "Ava Chow (achow101)",
         "software": "achow101/dnsseedrs",
         "service_bits": ACHOW_BITS,
@@ -83,7 +85,7 @@ CRAWLER_DUMPS = {
         "kind": "seeds.txt.gz",
     },
     "achow101": {
-        "url": "https://mainnet.achownodes.xyz/seeds.txt.gz",
+        "url": "https://mainnet.achownodes.org/seeds.txt.gz",
         "operator": "Ava Chow (achow101)",
         "kind": "seeds.txt.gz",
     },
